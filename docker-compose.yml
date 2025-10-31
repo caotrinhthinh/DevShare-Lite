@@ -1,0 +1,44 @@
+version: '3.9'
+
+services:
+    mongo:
+        image: mongo:7
+        container_name: devshare_mongo
+        restart: always
+        environment:
+            MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+            MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+            MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+        ports:
+            - '27017:27017'
+        volumes:
+            - mongo_data:/data/db
+
+    backend:
+        build:
+            context: ./BE
+            dockerfile: Dockerfile
+        container_name: devshare_backend
+        ports:
+            - '3000:3000'
+        env_file:
+            - ./.env
+        depends_on:
+            - mongo
+        volumes:
+            - ./BE:/app
+
+    frontend:
+        build:
+            context: ./FE
+            dockerfile: Dockerfile
+        container_name: devshare_frontend
+        ports:
+            - '80:80'
+        env_file:
+            - ./.env
+        depends_on:
+            - backend
+
+volumes:
+    mongo_data:
